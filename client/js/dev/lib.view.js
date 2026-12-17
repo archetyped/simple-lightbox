@@ -1186,7 +1186,7 @@ var Component = {
 				var attr_key;
 				const t = this;
 				$.each(attrs_full, function(idx, attr) {
-					if ( attr.name.indexOf( attr_prefix ) === -1 ) {
+					if ( attr.name.indexOf( attr_prefix ) !== 0 ) {
 						return true;
 					}
 					// Process custom attributes (Strip prefix)
