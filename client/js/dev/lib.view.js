@@ -1186,7 +1186,7 @@ var Component = {
 				var attr_key;
 				const t = this;
 				$.each(attrs_full, function(idx, attr) {
-					if ( attr.name.indexOf( attr_prefix ) === -1 ) {
+					if ( attr.name.indexOf( attr_prefix ) !== 0 ) {
 						return true;
 					}
 					// Process custom attributes (Strip prefix)
@@ -2980,6 +2980,8 @@ var Content_Item = {
 			// Render type-based output
 			var item = this;
 			type.render(this).done(function(output) {
+				// Allow HTML.
+				output = item.util.format_allow_html(output);
 				// Cache output
 				item.set_output(output);
 				dfr.resolve(output);
@@ -3032,17 +3034,21 @@ var Content_Item = {
 	},
 
 	/**
-	 * Retrieve item title
+	 * Retrieve item title.
+	 * @return string|obj Title value. Object used if additional attributes must be passed.
+	 *   - value string Title value.
+	 *   - allow_html bool True if HTML is allowed.
 	 */
 	get_title: function() {
 		var prop = 'title';
 		var prop_cached = prop + '_cached';
 		// Check for cached value
 		if ( this.has_attribute(prop_cached) ) {
-			return this.get_attribute(prop_cached, '');
+			return this.get_attribute(prop_cached, '', false);
 		}
 
 		var title = '';
+		var allow_html = false;
 		// Generate title from DOM values
 		var dom = this.dom_get();
 		var t = this;
@@ -3054,23 +3060,23 @@ var Content_Item = {
 		 * @param string title Title to check.
 		 * @return string Current title or empty string (if default title set and not permitted).
 		 */
-		var validate = function(title) {
-			// Return empty string if empty title set.
-			if ( typeof title !== 'string' || '' === title.trim() ) {
+		var validate = function(title_candidate) {
+			// Return empty string if invalid value set.
+			if ( typeof title_candidate !== 'string' ) {
 				return '';
 			}
 			// Cleanup title.
-			title = title.trim();
+			title_candidate = title_candidate.trim();
 			// Stop processing if default title is allowed.
 			if ( t.get_viewer().get_attribute('title_default') ) {
-				return title;
+				return title_candidate;
 			}
 
-			// Check if default title is used.
-			if ( title === t.get_title_default() ) {
-				title = '';
+			// Clear value if default title is used when not allowed.
+			if ( title_candidate === t.get_title_default() ) {
+				title_candidate = '';
 			}
-			return title;
+			return title_candidate;
 		};
 
 		// DOM-based caption
@@ -3081,11 +3087,17 @@ var Content_Item = {
 			// Figcaption element
 			if ( !title ) {
 				title = dom.closest('figure').find('figcaption').first().html();
+				if ( !!title ) {
+					allow_html = true;
+				}
 			}
 
 			// Class Name
 			if ( !title ) {
 				title = dom.closest('figure').find('.wp-caption-text').first().html();
+				if ( !!title ) {
+					allow_html = true;
+				}
 			}
 		}
 
@@ -3095,6 +3107,7 @@ var Content_Item = {
 			for ( var x = 0; x < props.length; x++ ) {
 				title = validate( this.get_attribute(props[x], '') );
 				if ( !this.util.is_empty(title) ) {
+					allow_html = true;
 					break;
 				}
 			}
@@ -3107,16 +3120,17 @@ var Content_Item = {
 
 			// Element text
 			if ( !title ) {
-				title = validate( dom.get(0).innerText.trim() );
+				title = validate( dom.get(0).innerText );
 			}
-
-			// Escape retrieved value.
-			title = this.util.esc_html(title);
 		}
 
 		// Final validation.
 		title = validate(title);
 
+		// Handle object-based output.
+		if ( !this.util.is_empty(title) && allow_html === true ) {
+			title = this.util.format_allow_html(title);
+		}
 		// Cache retrieved value
 		this.set_attribute(prop_cached, title);
 		// Return value
@@ -4183,7 +4197,21 @@ var Template = {
 							if ( !v.is_active() ) {
 								return false;
 							}
-							r.tag.dom_get().html(r.output);
+							var output = r.output;
+							var allow_html = false;
+							// Handle object-based output.
+							if ( tpl.util.in_obj(output, 'value') ) {
+								allow_html = tpl.util.is_html_allowed(output);
+								output = output.value;
+							}
+							// Render as HTML only when explicitly allowed.
+							if ( allow_html ) {
+								r.tag.dom_get().html(output);
+							}
+							// Default: Render as text.
+							else {
+								r.tag.dom_get().text(output);
+							}
 						}));
 					});
 					// Fire event when all tags rendered
