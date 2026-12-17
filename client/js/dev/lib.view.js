@@ -3054,23 +3054,23 @@ var Content_Item = {
 		 * @param string title Title to check.
 		 * @return string Current title or empty string (if default title set and not permitted).
 		 */
-		var validate = function(title) {
-			// Return empty string if empty title set.
-			if ( typeof title !== 'string' || '' === title.trim() ) {
+		var validate = function(title_candidate) {
+			// Return empty string if invalid value set.
+			if ( typeof title_candidate !== 'string' ) {
 				return '';
 			}
 			// Cleanup title.
-			title = title.trim();
+			title_candidate = title_candidate.trim();
 			// Stop processing if default title is allowed.
 			if ( t.get_viewer().get_attribute('title_default') ) {
-				return title;
+				return title_candidate;
 			}
 
-			// Check if default title is used.
-			if ( title === t.get_title_default() ) {
-				title = '';
+			// Clear value if default title is used when not allowed.
+			if ( title_candidate === t.get_title_default() ) {
+				title_candidate = '';
 			}
-			return title;
+			return title_candidate;
 		};
 
 		// DOM-based caption
