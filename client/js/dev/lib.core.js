@@ -734,6 +734,36 @@ var Utilities =  {
 		return node.innerHTML;
 	},
 
+	flag_allow_html: 'allow_html',
+
+	/**
+	 * Marks value for rendering as HTML.
+	 * @param any val Value to format.
+	 * @returns obj Formatted value for HTML rendering.
+	 *   - value any Original value.
+	 *   - allow_html bool True.
+	 */
+	format_allow_html: function(val) {
+		// Wrap value in object.
+		if ( !this.in_obj(val, this.flag_allow_html) ) {
+			val = {
+				'value': val,
+			};
+		}
+		// Set flag on object.
+		val[this.flag_allow_html] = true;
+		return val;
+	},
+
+	/**
+	 * Determines whether output can be rendered as HTML.
+	 * @param any val Value to check.
+	 * @return bool True if output may be rendered as HTML.
+	 */
+	is_html_allowed: function(val) {
+		return ( this.in_obj(val, this.flag_allow_html) && val[this.flag_allow_html] === true ) ? true : false;
+	},
+
 	/**
 	 * Checks if key(s) exist in an object
 	 * @param object obj Object to check
