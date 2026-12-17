@@ -65,6 +65,12 @@ Get more information on [Simple Lightbox's official page](http://archetyped.com/
 
 == Changelog ==
 
+= 2.9.6 =
+
+* Update: Confirm WordPress 7.0-7.2 compatibility.
+* Optimize: Explicitly allow HTML in lightbox components.
+* Optimize: Security hardening.
+
 = 2.9.5 =
 
 * Optimize: Parameterize DB queries.
