@@ -3107,7 +3107,7 @@ var Content_Item = {
 
 			// Element text
 			if ( !title ) {
-				title = validate( dom.get(0).innerText.trim() );
+				title = validate( dom.get(0).innerText );
 			}
 
 			// Escape retrieved value.
