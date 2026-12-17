@@ -19,7 +19,7 @@
  * Support URI: https://github.com/archetyped/simple-lightbox/wiki/Feedback-&-Support
 */
 
-require_once dirname( __FILE__ ) . '/includes/class-requirements-check.php';
+require_once __DIR__ . '/includes/class-requirements-check.php';
 
 /* @var array Plugin Requirements */
 $slb_requirements = new SLB_Requirements_Check(
@@ -40,7 +40,7 @@ if ( $slb_requirements->passes() ) {
 	 * @return void
 	 */
 	function slb_init() {
-		require_once dirname( __FILE__ ) . '/load.php';
+		require_once __DIR__ . '/load.php';
 	}
 	add_action( 'init', 'slb_init', 1 );
 }
