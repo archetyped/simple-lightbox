@@ -7,10 +7,25 @@ SLB.View.extend_template_tag_handler('item', {
 	 * @param obj dfr Promise to be resolved when tag is rendered
 	 */
 	render: function(item, tag, dfr) {
+		var tag_prop = tag.get_prop();
 		// Build method name
-		var m = 'get_' + tag.get_prop();
-		// Get data
-		var ret = ( this.util.is_method(item, m) ) ? item[m]() : item.get_attribute(tag.get_prop(), '');
+		var m = 'get_' + tag_prop;
+		var ret = '';
+		// Use predefined method.
+		if ( this.util.is_method(item, m) ) {
+			ret = item[m]();
+		}
+		// Fallback: Retrieve item attribute value directly.
+		else {
+			ret = item.get_attribute(tag_prop, '');
+			// Allow HTML for specified attributes.
+			var html_allowed = [
+				"description",
+			];
+			if ( html_allowed.includes(tag_prop) ) {
+				ret = this.util.format_allow_html(ret);
+			}
+		}
 		// Handle response
 		if ( this.util.is_promise(ret) ) {
 			ret.done(function(output) {
