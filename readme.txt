@@ -6,7 +6,7 @@ Tags: lightbox, gallery, photography, image, slideshow
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 5.6.20
-Stable tag: 2.9.5
+Stable tag: 2.9.6
 
 The highly customizable lightbox for WordPress
 
